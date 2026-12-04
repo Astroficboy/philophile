@@ -6,6 +6,7 @@ export async function render(root) {
   const all = await api.philosophers();
   const prog = progress.read();
   const recent = Object.entries(prog.visited).sort((a, b) => b[1].at - a[1].at).slice(0, 6);
+  const saved = Object.values(prog.saved).sort((a, b) => b.at - a.at).slice(0, 4);
   // A stable "philosopher of the day" from the curated set.
   const curated = all.filter((p) => p.source === 'curated');
   const day = Math.floor(Date.now() / 86400000);
@@ -41,6 +42,10 @@ export async function render(root) {
     ${recent.length ? `
     <div class="section-title"><h2>Continue learning</h2></div>
     <div class="row">${recent.map(([id, v]) => `<a class="chip" href="#/philosopher/${encodeURIComponent(id)}">${esc(v.name)}</a>`).join('')}</div>` : ''}
+
+    ${saved.length ? `
+    <div class="section-title"><h2>From your library</h2><a href="#/library">Open library</a></div>
+    <div class="row">${saved.map((p) => `<a class="chip" href="#/philosopher/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join('')}</div>` : ''}
 
     <div class="section-title"><h2>Eras</h2><a href="#/timeline">See them on the timeline →</a></div>
     <div class="era-strip">

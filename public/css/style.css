@@ -100,6 +100,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
 main:focus { outline: none; }
 .footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 1.5rem 1rem; border-top: 1px solid var(--border); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* Generic UI */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; box-shadow: var(--shadow); }
@@ -116,6 +117,7 @@ main:focus { outline: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:hover { filter: brightness(1.08); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.small { padding: .3rem .7rem; font-size: .85rem; }
 .chip { display: inline-block; padding: .15rem .6rem; border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: .8rem; border: 1px solid var(--border); }
 a.chip:hover { text-decoration: none; border-color: var(--accent); }
 .chip.era { color: #fff; border-color: transparent; }
@@ -152,6 +154,7 @@ select, input[type="text"], input[type="search"], textarea {
 
 /* Profile */
 .profile-head { display: flex; gap: 1.25rem; align-items: center; margin-bottom: 1rem; }
+.profile-save { margin-left: auto; }
 .profile-head h1 { margin: 0; }
 .tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--border); margin: 1rem 0 1.25rem; overflow-x: auto; }
 .tabs a { padding: .6rem .9rem; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
@@ -168,6 +171,20 @@ select, input[type="text"], input[type="search"], textarea {
 .people-list li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; }
 .weight { letter-spacing: 2px; color: var(--heat-3); }
 .connection-banner { border-left: 4px solid var(--heat-3); }
+.note-card textarea { width: 100%; display: block; resize: vertical; }
+
+/* Personal library */
+.library-title { margin-top: .25rem; }
+.library-title p { margin: 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.stat { display: flex; align-items: baseline; gap: .65rem; }
+.stat span { font: 2rem/1 var(--serif); color: var(--accent); }
+.stat div { color: var(--muted); font-size: .9rem; }
+.saved-card { display: flex; flex-direction: column; gap: .5rem; }
+.saved-card h3 { margin: 0; }
+.saved-card p { margin: 0; }
+.personal-note { border-left: 3px solid var(--accent); padding-left: .65rem; font-family: var(--serif); }
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 2rem; }
 
 /* Era map (heatmap) */
 .legend { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: .85rem; color: var(--muted); margin: .5rem 0 1rem; }
@@ -266,4 +283,6 @@ select, input[type="text"], input[type="search"], textarea {
   .profile-head { gap: .9rem; }
   .avatar.lg { width: 3.6rem; height: 3.6rem; font-size: 1.6rem; }
   .heatmap-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .profile-save { margin-left: 0; }
+  .stats-grid { grid-template-columns: 1fr; }
 }

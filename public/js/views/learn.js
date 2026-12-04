@@ -7,6 +7,7 @@ export async function render(root, _params, query) {
   const visited = Object.entries(prog.visited).sort((a, b) => b[1].at - a[1].at);
   const quizzes = prog.quizzes;
   const avg = quizzes.length ? Math.round((quizzes.reduce((s, q) => s + q.correct / q.total, 0) / quizzes.length) * 100) : null;
+  const streak = progress.streak(prog);
 
   root.innerHTML = `
     <h1>Learn</h1>
@@ -27,7 +28,8 @@ export async function render(root, _params, query) {
         <section class="card">
           <h3>Your progress</h3>
           <p><span class="score">${visited.length}</span> philosophers explored<br>
-          <span class="score">${quizzes.length}</span> quizzes taken${avg != null ? ` · average ${avg}%` : ''}</p>
+          <span class="score">${quizzes.length}</span> quizzes taken${avg != null ? ` · average ${avg}%` : ''}<br>
+          <span class="score">${streak}</span> day learning streak</p>
           ${avg != null ? `<div class="progress-bar"><i style="width:${avg}%"></i></div>` : ''}
         </section>
         <section class="card"><h3>Recently explored</h3>

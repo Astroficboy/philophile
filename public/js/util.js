@@ -78,9 +78,15 @@ function inline(s) {
 
 // Learning progress, stored per browser.
 const KEY = 'philophile.progress.v1';
+const EMPTY_PROGRESS = () => ({ visited: {}, quizzes: [], saved: {}, notes: {}, activity: [] });
+function dayKey(at = Date.now()) { return new Date(at).toISOString().slice(0, 10); }
+
 export const progress = {
   read() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || { visited: {}, quizzes: [] }; } catch { return { visited: {}, quizzes: [] }; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+      return { ...EMPTY_PROGRESS(), ...saved, visited: saved.visited || {}, quizzes: saved.quizzes || [], saved: saved.saved || {}, notes: saved.notes || {}, activity: saved.activity || [] };
+    } catch { return EMPTY_PROGRESS(); }
   },
   write(p) {
     try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }
@@ -88,13 +94,40 @@ export const progress = {
   visit(id, name) {
     const p = this.read();
     p.visited[id] = { name, at: Date.now(), count: (p.visited[id]?.count || 0) + 1 };
+    this.recordActivity(p);
     this.write(p);
+  },
+  recordActivity(p, at = Date.now()) {
+    const day = dayKey(at);
+    p.activity = [day, ...(p.activity || []).filter((d) => d !== day)].slice(0, 365);
   },
   recordQuiz(entry) {
     const p = this.read();
     p.quizzes.unshift({ ...entry, at: Date.now() });
     p.quizzes = p.quizzes.slice(0, 100);
+    this.recordActivity(p);
     this.write(p);
+  },
+  toggleSaved(person) {
+    const p = this.read();
+    if (p.saved[person.id]) delete p.saved[person.id];
+    else p.saved[person.id] = { id: person.id, name: person.name, at: Date.now() };
+    this.write(p);
+    return Boolean(p.saved[person.id]);
+  },
+  setNote(id, text) {
+    const p = this.read();
+    const note = String(text || '').trim();
+    if (note) p.notes[id] = { text: note, updatedAt: Date.now() };
+    else delete p.notes[id];
+    this.write(p);
+  },
+  streak(p = this.read()) {
+    const days = new Set(p.activity || []);
+    let date = new Date();
+    let count = 0;
+    while (days.has(dayKey(date))) { count++; date.setUTCDate(date.getUTCDate() - 1); }
+    return count;
   },
 };
 

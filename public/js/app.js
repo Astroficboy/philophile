@@ -11,6 +11,7 @@ const routes = [
   [/^\/topic\/([^/]+)\/?$/, 'topic', ['id']],
   [/^\/sep\/([^/]+)\/?$/, 'sep', ['slug']],
   [/^\/learn\/?$/, 'learn'],
+  [/^\/library\/?$/, 'library'],
   [/^\/settings\/?$/, 'settings'],
 ];
 
@@ -28,6 +29,7 @@ async function route() {
     if (!m) continue;
     const params = Object.fromEntries(keys.map((k, i) => [k, m[i + 1] ? decodeURIComponent(m[i + 1]) : undefined]));
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', path.startsWith(`/${a.dataset.nav}`) || (a.dataset.nav === 'philosophers' && path.startsWith('/philosopher/')) || (a.dataset.nav === 'topics' && path.startsWith('/topic/'))));
+    document.title = name === 'home' ? 'Philophile' : `${name[0].toUpperCase()}${name.slice(1)} – Philophile`;
     root.innerHTML = loading();
     try {
       const view = await import(`./views/${name}.js`);
@@ -38,6 +40,7 @@ async function route() {
       console.error(err);
     }
     if (!query.section) window.scrollTo(0, 0);
+    root.focus({ preventScroll: true });
     return;
   }
   root.innerHTML = `<div class="card"><h2>Not found</h2><p>No page at <code>${esc(path)}</code>.</p><a href="#/">Go home</a></div>`;
@@ -56,7 +59,8 @@ function setupSearch() {
     const q = input.value.trim();
     if (q.length < 2) return close();
     timer = setTimeout(async () => {
-      const results = (await api.philosophers({ q })).slice(0, 12);
+      let results = [];
+      try { results = (await api.philosophers({ q })).slice(0, 12); } catch { return close(); }
       list.innerHTML = results.length
         ? results.map((p) => `<li><a href="#/philosopher/${encodeURIComponent(p.id)}">${esc(p.name)} <small>${esc(fmtLife(p))}</small></a></li>`).join('')
         : '<li class="muted small" style="padding:.5rem">No philosophers found</li>';
@@ -83,6 +87,14 @@ function setupSearch() {
   });
   list.addEventListener('click', () => { input.value = ''; close(); });
   document.addEventListener('click', (e) => { if (!form.contains(e.target)) close(); });
+  document.addEventListener('keydown', (e) => {
+    const editing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
+    if ((e.key === '/' && !editing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
 }
 
 function setupTheme() {

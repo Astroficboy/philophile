@@ -37,6 +37,7 @@ export async function render(root, { id, tab = 'overview' }, query) {
           <span class="badge">${p.source === 'curated' ? 'Curated' : 'From SEP'}${p.enriched ? ' + AI' : ''}</span>
         </div>
       </div>
+      <button class="btn profile-save" type="button" data-save aria-pressed="${Boolean(progress.read().saved[p.id])}">${progress.read().saved[p.id] ? 'Saved to Library' : 'Save to Library'}</button>
     </header>
     <nav class="tabs" aria-label="Profile sections">
       ${TABS.map(([t, label]) => `<a href="${link(t)}" class="${t === tab ? 'active' : ''}">${label}</a>`).join('')}
@@ -44,6 +45,11 @@ export async function render(root, { id, tab = 'overview' }, query) {
     <div id="tab"></div>`;
 
   if (query.from && query.from !== p.id) renderConnection(root.querySelector('#connection'), query.from, p);
+  root.querySelector('[data-save]').addEventListener('click', (e) => {
+    const saved = progress.toggleSaved(p);
+    e.currentTarget.textContent = saved ? 'Saved to Library' : 'Save to Library';
+    e.currentTarget.setAttribute('aria-pressed', saved);
+  });
 
   const el = root.querySelector('#tab');
   const views = { overview, 'era-map': eraMapTab, timeline: timelineTab, encyclopedia, graph, ask, quiz };
@@ -86,6 +92,7 @@ function personList(list, p, empty) {
 }
 
 async function overview(el, p) {
+  const note = progress.read().notes[p.id]?.text || '';
   const sourceNote = p.influences.some((i) => i.source === 'sep-mentions')
     ? '<p class="muted small">Influences inferred from how often this entry discusses earlier philosophers.</p>' : '';
   el.innerHTML = `
@@ -100,6 +107,11 @@ async function overview(el, p) {
         ${p.ideas.length ? `<section class="card"><h2>Key ideas</h2><ul class="ideas">${p.ideas.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></section>` : ''}
         ${p.works.length ? `<section class="card"><h2>Major works</h2><ul class="works">${p.works.map((w) => `<li><span>${fmtYear(w.year)}</span><span>${esc(w.title)}</span></li>`).join('')}</ul></section>` : ''}
         ${p.topics.length ? `<section class="card"><h2>Topics</h2><div class="row" style="gap:.4rem">${p.topics.map((t) => `<a class="chip" href="#/topic/${t.id}?with=${encodeURIComponent(p.id)}">${esc(t.name)}</a>`).join('')}</div></section>` : ''}
+        <section class="card note-card"><div class="section-title"><h2>Your note</h2><span class="muted small" data-note-status>${note ? 'Saved locally' : 'Private to this browser'}</span></div>
+          <label class="sr-only" for="note-${esc(p.id)}">Your note about ${esc(p.name)}</label>
+          <textarea id="note-${esc(p.id)}" data-note rows="4" maxlength="5000" placeholder="What question, passage, or connection do you want to remember?">${esc(note)}</textarea>
+          <div class="row" style="justify-content:space-between;margin-top:.6rem"><span class="muted small">Notes are saved only in this browser.</span><button class="btn small" type="button" data-note-save>Save note</button></div>
+        </section>
         ${p.source !== 'curated' ? `<section class="card" id="enrich-box"><h3>Fill in this profile with AI</h3>
           <p class="muted small">This philosopher comes from the encyclopedia index. Your local model can read the entry and extract key ideas, works, topics and influences.</p>
           <button class="btn primary" type="button" data-enrich>${p.enriched ? 'Re-run AI extraction' : 'Extract with local AI'}</button><div class="enrich-out small" style="margin-top:.5rem"></div></section>` : ''}
@@ -124,6 +136,12 @@ async function overview(el, p) {
       out.innerHTML = errorBox(err);
       e.target.disabled = false;
     }
+  });
+  el.querySelector('[data-note-save]')?.addEventListener('click', (e) => {
+    progress.setNote(p.id, el.querySelector('[data-note]').value);
+    el.querySelector('[data-note-status]').textContent = 'Saved locally';
+    e.currentTarget.textContent = 'Saved';
+    setTimeout(() => { e.currentTarget.textContent = 'Save note'; }, 1200);
   });
 }
 
